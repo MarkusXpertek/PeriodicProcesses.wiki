@@ -37,32 +37,60 @@
 > 9. Calculate the new effective rate using the original margin
 > - newRate = InterestRate Percentage + prevMargin/deal interest differential
 > 10. Calculate the variation from the original margin (to be used when changing from 'Fi' to 'Va')
-- if rateType = "Eo" && newRate > prevRate THEN rateType = "Va"
-- if rateType = "Eo" && newRate < prevRate THEN rateType = "Fi"
-- if rateType = "Do" && newRate > prevRate THEN rateType = "Fa"
-- if rateType = "Do" && newRate < prevRate THEN rateType = "Va"
+>  if rateType = "Eo" && newRate > prevRate THEN rateType = "Va"
+>  if rateType = "Eo" && newRate < prevRate THEN rateType = "Fi"
+>  if rateType = "Do" && newRate > prevRate THEN rateType = "Fa"
+>  if rateType = "Do" && newRate < prevRate THEN rateType = "Va"
 > 11. Apply the changes to the variables
 > - if rateType is "Va"/Variable
-> set newDealRatesCalc to Interest's Percentage
-> set newDealRates<1>/(dealInterestRate) to Interest's Percentage + interestDiffirential + (marDiff = prevMargin -  Interest's Percentage)
-> set newDealRates<2>/(interestDiffirential) = newDealRates<2>/(interestDiffirential) + marDiff
-> set newDealRates<3>/((loanStatutoryDifferential) = 0
+> > - set newDealRatesCalc to Interest's Percentage
+> > - set newDealRates<1>/(dealInterestRate) to Interest's Percentage + interestDiffirential + (marDiff = prevMargin -  Interest's Percentage)
+> > - set newDealRates<2>/(interestDiffirential) = newDealRates<2>/(interestDiffirential) + marDiff
+> > - set newDealRates<3>/((loanStatutoryDifferential) = 0
 > If the effective rate changed then update the prevailing rate
+>
 > prevRate = newRate
+>
 > - if rateType is "Fi"/Fixed
-> Change the differantial on this deal, and not the loan effective rate
-> set newDealRatesCalc to Interest's Percentage
-> newMargin = newDealRates<1>/(dealInterestRate) - NewLoanRate/(Interest's Percentage)
-> newDealRates<1,loanRateLoop> = NewLoanRate/(Interest's Percentage) + newMargin
-> newDealRates<2,loanRateLoop> = newMargin
-> newDealRates<3,loanRateLoop> = 0
+> > - Change the differantial on this deal, and not the loan effective rate
+> > - set newDealRatesCalc to Interest's Percentage 
+> > - newMargin = newDealRates<1>/(dealInterestRate) - NewLoanRate/(Interest's Percentage)
+> > - newDealRates<1,loanRateLoop> = NewLoanRate/(Interest's Percentage) + newMargin
+> > - newDealRates<2,loanRateLoop> = newMargin
+> > - newDealRates<3,loanRateLoop> = 0
 > 12. Populate rate change array
 > > LOCATE(intRateRec<15,tmpLoop>:":":LoanRateCode<1,loanRateLoop>,dealRates,1;rpos;"AL") ELSE
-> >      dealRates = INSERT(dealRates,1,rpos;intRateRec<15,tmpLoop>:":":LoanRateCode<1,loanRateLoop>)
-> >      dealRates = INSERT(dealRates,2,rpos;newDealRates<2,loanRateLoop>)
-> >      dealRates = INSERT(dealRates,3,rpos;NewLoanRate)
+> > -     dealRates = INSERT(dealRates,1,rpos;intRateRec<15,tmpLoop>:":":LoanRateCode<1,loanRateLoop>)
+> > -     dealRates = INSERT(dealRates,2,rpos;newDealRates<2,loanRateLoop>)
+> > -     dealRates = INSERT(dealRates,3,rpos;NewLoanRate)
 > > **** need some clarity
 > 13. Calculate the Total Effective rate at each rate change
+> - Copy of GlbEffCalc used for backdated deals (only sees interest rate records theat have the processed flag set)
+> >  CALL GlbEffBackCalc(intValue,prodCurr,valueType,intType,intBaseCode,intDiff,effRate,totEffRate,dealRec<35>,dealRec<35>)
+> > - check what type of interest
+> > - Case intType ="B"
+> > - - Empty Diff rate for blank base rate code
+> > - - check diff for blanks and change to 0
+> > - - Do Effective rate calc
+> > - - set up mv for values
+> > - - sort the values
+> > - - Change values to persentage
+> > - - Calculate total effective interestRate
+> > - - Convert amount to internal
+> > - For Tiered types
+> > - CASE intType = 'T'
+> > - - Empty Diff rate for blank base rate code
+> > - - check diff for blanks and change to 0
+> > - - Do Effective rate calc
+> > - - set up mv for values
+> > - - get current eff rate from value table
+> > - For normal type only one entry allowed and calculated
+> > - CASE intType = 'N'
+> > - - Empty Diff rate for blank base rate code
+> > - - check diff for blanks and change to 0
+> > - - Do Effective rate calc
+> > -  Default case for no interest type
+> > - CASE 1
 > 14. Calculate the current Total Effective Rate for this Deal
 > 15. if the new effective rate is negative then set it to zero
 > # ARREAR EFFECTIVE RATE 
