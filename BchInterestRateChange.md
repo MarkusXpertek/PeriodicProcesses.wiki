@@ -191,6 +191,8 @@
      16. delete any schedules
      17. only process this section if there are open instalments
      18. Get all the Adjustments, and change their Interest rate fields
+         //  "This code is incorrect - not all adjustments need to be changed and the record should be written once changed"
+         //  " The routine must behave as per the loan rate calculation IRO fixed and variable rates"
      19. Change the Interest Rates on Every Adjustment
      20. Read the Adjustment record
      21. Calculate the Adjustment Rates
