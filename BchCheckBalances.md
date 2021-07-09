@@ -10,7 +10,24 @@
 
 2. Check when account was last balanced
 
-3. get Transactions post last balanced date and of type "BTR" 
+
+3. get Transactions 
+>    - if not batch
+>       retrive transactions with dealId present in Commonblock ifdealmatrix
+>    - else 
+>      - if LastBalanceDate is not  available
+>          retriecve transactions with balance indicator set false, TranType not "BTR", and postDate smaller than ifthisrunDate and structureId present in Commonblock ifstructureMatrix
+>       - else 
+>          retriecve transactions with balance indicator set false, TranType not "BTR", and PostDte GE lastBalDate and PostDate less or equal to  LstProDate structureId present in Commonblock ifstructureMatrix
+
+>    // adding "BTR" Transactions for batch only and across all structures
+>    - if batch
+>       rerieve transactions with false balInd, tranType "BTR", structureid present in ifstructurematrix and 
+>       - if lastBalDate unavailable 
+>          PastDate < than inthisrundate; 
+>       - else 
+>          postDate grater or equal to lastBalDate && pastDate less or equal to LarProsateLastbalDate 
+
 
 4. Check which transactions needs to be processed
 
