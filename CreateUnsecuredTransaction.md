@@ -1,8 +1,4 @@
-* This is a subroutine to create transactions in TrnMain
-* Include transaction common block
-
-* Added to resolve problems on some installations
-
+* ----- This is a subroutine to create transactions in TrnMain
 
 * Initiate flags
 
